@@ -1659,6 +1659,13 @@
     "HookLineInvoke": 26
   },
   {
+    "HookSignature": "OnTattooApplied(BasePlayer basePlayer, BasePlayer artist, byte[] headPng, byte[] bodyPng)",
+    "MethodSignature": "ApplyTattoo(BasePlayer artist, byte[] headPng, byte[] bodyPng)",
+    "MethodSourseCode": "\n\tpublic void ApplyTattoo(BasePlayer artist, byte[] headPng, byte[] bodyPng)\n\t{\n\t\tuint num = tattooHeadCrc;\n\t\tuint num2 = tattooBodyCrc;\n\t\ttattooHeadCrc = ReplaceTattooFile(TattooPart.Head, ImageProcessing.IsValidPNG(headPng, 512, 512) ? headPng : Array.Empty\u003Cbyte\u003E());\n\t\ttattooBodyCrc = ReplaceTattooFile(TattooPart.Body, ImageProcessing.IsValidPNG(bodyPng, 2048, 1024) ? bodyPng : Array.Empty\u003Cbyte\u003E());\n\t\ttattooFade = 0f;\n\t\tSendNetworkUpdate();\n\t\tif (tattooHeadCrc != num)\n\t\t{\n\t\t\tUGCModeration.Send(artist, this, \u0022tattoo\u0022, tattooHeadCrc, FileStorage.Type.png, 0, debounce: false);\n\t\t}\n\t\tif (tattooBodyCrc != num2)\n\t\t{\n\t\t\tUGCModeration.Send(artist, this, \u0022tattoo\u0022, tattooBodyCrc, FileStorage.Type.png, 1, debounce: false);\n\t\t}\n\t\tInterface.CallHook(\u0022OnTattooApplied\u0022, this, artist, headPng, bodyPng);\n\t}\n",
+    "ClassName": "BasePlayer",
+    "HookLineInvoke": 17
+  },
+  {
     "HookSignature": "OnMissionStart(BaseMission baseMission, BaseMission.MissionInstance instance, BasePlayer assignee)",
     "MethodSignature": "MissionStart(MissionInstance instance, BasePlayer assignee)",
     "MethodSourseCode": "\n\tpublic virtual void MissionStart(MissionInstance instance, BasePlayer assignee)\n\t{\n\t\tif (Interface.CallHook(\u0022OnMissionStart\u0022, this, instance, assignee) != null)\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tfor (int i = 0; i \u003C objectives.Length; i\u002B\u002B)\n\t\t{\n\t\t\tif (!instance.IsObjectiveOmitted(i))\n\t\t\t{\n\t\t\t\tobjectives[i].Get().MissionStarted(i, instance, assignee);\n\t\t\t}\n\t\t}\n\t\tif (acceptEffect.isValid)\n\t\t{\n\t\t\tDoMissionEffect(acceptEffect.resourcePath, assignee);\n\t\t}\n\t\tMissionEntityEntry[] array = spawnMissionEntityDefinitions;\n\t\tforeach (MissionEntityEntry missionEntityEntry in array)\n\t\t{\n\t\t\tif (missionEntityEntry.spawnOnMissionStart)\n\t\t\t{\n\t\t\t\tinstance.GetSpawnedMissionEntity(missionEntityEntry.identifier, assignee);\n\t\t\t}\n\t\t}\n\t\tInterface.CallHook(\u0022OnMissionStarted\u0022, this, instance, assignee);\n\t}\n",
@@ -5003,6 +5010,13 @@
     "MethodSourseCode": "\n\t[RPC_Server]\n\t[RPC_Server.MaxDistance(3f, CheckParent = true)]\n\tprivate void RPC_Unlock(RPCMessage rpc)\n\t{\n\t\tif (rpc.player.CanInteract() \u0026\u0026 IsLocked() \u0026\u0026 Interface.CallHook(\u0022CanUnlock\u0022, rpc.player, this) == null \u0026\u0026 HasLockPermission(rpc.player))\n\t\t{\n\t\t\tSetFlagLocal(Flags.Locked, b: false);\n\t\t\tSendNetworkUpdate();\n\t\t}\n\t}\n",
     "ClassName": "KeyLock",
     "HookLineInvoke": 5
+  },
+  {
+    "HookSignature": "CanStartTattooSession(BasePlayer basePlayer, BasePlayer artist)",
+    "MethodSignature": "StartTattooSession(BasePlayer artist)",
+    "MethodSourseCode": "\n\tpublic bool StartTattooSession(BasePlayer artist)\n\t{\n\t\tif (tattooArtist != null)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\t\tobject obj = Interface.CallHook(\u0022CanStartTattooSession\u0022, this, artist);\n\t\tif (obj is bool)\n\t\t{\n\t\t\treturn (bool)obj;\n\t\t}\n\t\ttattooArtist = artist;\n\t\tpendingHeadTattoo = null;\n\t\tpendingBodyTattoo = null;\n\t\ttattooSessionStarted = 0f;\n\t\tClientRPC(RpcTarget.Player(\u0022CL_OpenTattooEditor\u0022, artist), tattooFade);\n\t\tInvokeRepeating(CheckTattooArtist, 1f, 1f);\n\t\tFacepunch.Rust.Analytics.Azure.OnTattooSessionStarted(artist, this, tattooHeadCrc != 0 || tattooBodyCrc != 0);\n\t\treturn true;\n\t}\n",
+    "ClassName": "BasePlayer",
+    "HookLineInvoke": 7
   },
   {
     "HookSignature": "OnScientistInitialized(BradleyAPC bradleyAPC, ScientistNPC scientist, UnityEngine.Vector3 spawnPos)",
